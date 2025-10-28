@@ -1,0 +1,112 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity dec2to4 is
+    Port (
+        en  : in  std_logic;
+        a   : in  std_logic_vector(1 downto 0);
+        y   : out std_logic_vector(3 downto 0)
+    );
+end dec2to4;
+
+architecture Behavioral of dec2to4 is
+begin
+    process(en, a)
+    begin
+        if en = '1' then
+            case a is
+                when "00" => y <= "0001";
+                when "01" => y <= "0010";
+                when "10" => y <= "0100";
+                when "11" => y <= "1000";
+                when others => y <= "0000";
+            end case;
+        else
+            y <= "0000";
+        end if;
+    end process;
+end Behavioral;
+
+
+----------------------------------------------
+
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity dec3to8_struct is
+    Port (
+        en  : in  std_logic;
+        a   : in  std_logic_vector(2 downto 0);
+        y   : out std_logic_vector(7 downto 0)
+    );
+end dec3to8_struct;
+
+architecture Structural of dec3to8_struct is
+
+    component dec2to4
+        Port (
+            en  : in  std_logic;
+            a   : in  std_logic_vector(1 downto 0);
+            y   : out std_logic_vector(3 downto 0)
+        );
+    end component;
+
+    signal en_low, en_high : std_logic;
+    signal y_low, y_high   : std_logic_vector(3 downto 0);
+
+begin
+    -- Enable signals derived from MSB of input
+    en_low  <= (not a(2)) and en;
+    en_high <= a(2) and en;
+
+    -- Lower 2-to-4 decoder (for outputs Y0–Y3)
+    DEC_LOW: dec2to4 port map(en => en_low, a => a(1 downto 0), y => y_low);
+
+    -- Upper 2-to-4 decoder (for outputs Y4–Y7)
+    DEC_HIGH: dec2to4 port map(en => en_high, a => a(1 downto 0), y => y_high);
+
+    -- Combine outputs
+    y <= y_high & y_low;
+
+end Structural;
+
+
+----------------------------------------------
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity tb_dec3to8 is
+end tb_dec3to8;
+
+architecture test of tb_dec3to8 is
+    component dec3to8_struct
+        Port (
+            en  : in  std_logic;
+            a   : in  std_logic_vector(2 downto 0);
+            y   : out std_logic_vector(7 downto 0)
+        );
+    end component;
+
+    signal en : std_logic := '0';
+    signal a  : std_logic_vector(2 downto 0) := (others => '0');
+    signal y  : std_logic_vector(7 downto 0);
+
+begin
+    UUT: dec3to8_struct port map(en => en, a => a, y => y);
+
+    process
+    begin
+        en <= '0';
+        wait for 10 ns;
+        en <= '1';
+        for i in 0 to 7 loop
+            a <= std_logic_vector(to_unsigned(i, 3));
+            wait for 10 ns;
+        end loop;
+        wait;
+    end p
+    
+    rocess;
+end test;
