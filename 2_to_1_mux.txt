@@ -1,0 +1,112 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity nand_gate is
+    Port (
+        a : in  std_logic;
+        b : in  std_logic;
+        y : out std_logic
+    );
+end nand_gate;
+
+architecture Behavioral of nand_gate is
+begin
+    y <= not (a and b);
+end Behavioral;
+
+
+-----------------------------------------------
+
+
+-- AND gate
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+entity and_gate is
+  Port ( x1, x2 : in STD_LOGIC;
+         y : out STD_LOGIC);
+end and_gate;
+architecture Behavioral of and_gate is
+begin
+  y <= x1 AND x2;
+end Behavioral;
+
+
+------------------------------------------------
+
+
+-- OR gate
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+entity or_gate is
+  Port ( x1, x2 : in STD_LOGIC;
+         y : out STD_LOGIC);
+end or_gate;
+architecture Behavioral of or_gate is
+begin
+  y <= x1 OR x2;
+end Behavioral;
+
+
+------------------------------------------------
+
+
+-- NOT gate
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+entity not_gate is
+  Port ( x : in STD_LOGIC;
+         y : out STD_LOGIC);
+end not_gate;
+architecture Behavioral of not_gate is
+begin
+  y <= NOT x;
+end Behavioral;
+
+
+------------------------------------------------
+
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+-- Entity declaration
+entity mux2to1 is
+  Port (
+    a : in  STD_LOGIC;       -- Input 1
+    b : in  STD_LOGIC;       -- Input 2
+    sel : in  STD_LOGIC;     -- Select line
+    y : out STD_LOGIC        -- Output
+  );
+end mux2to1;
+
+-- Architecture (Structural Modelling)
+architecture Structural of mux2to1 is
+
+  -- Component declarations for basic gates
+  component and_gate
+    Port ( x1, x2 : in STD_LOGIC;
+           y : out STD_LOGIC);
+  end component;
+
+  component not_gate
+    Port ( x : in STD_LOGIC;
+           y : out STD_LOGIC);
+  end component;
+
+  component or_gate
+    Port ( x1, x2 : in STD_LOGIC;
+           y : out STD_LOGIC);
+  end component;
+
+  -- Internal signals
+  signal nsel, a1, b1 : STD_LOGIC;
+
+begin
+
+  -- Component instantiations
+  U1: not_gate port map (x => sel, y => nsel);
+  U2: and_gate port map (x1 => a, x2 => nsel, y => a1);
+  U3: and_gate port map (x1 => b, x2 => sel,  y => b1);
+  U4: or_gate  port map (x1 => a1, x2 => b1,  y => y);
+
+end Structural;
