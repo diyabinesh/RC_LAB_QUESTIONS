@@ -1,0 +1,93 @@
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity half_adder is
+    Port (
+        a : in STD_LOGIC;
+        b : in STD_LOGIC;
+        sum : out STD_LOGIC;
+        carry : out STD_LOGIC
+    );
+end half_adder;
+
+architecture Behavioral of half_adder is
+begin
+    sum <= a XOR b;
+    carry <= a AND b;
+end Behavioral;
+
+------------------------------------------------------------
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity full_adder is
+    Port (
+        a : in STD_LOGIC;
+        b : in STD_LOGIC;
+        cin : in STD_LOGIC;
+        sum : out STD_LOGIC;
+        cout : out STD_LOGIC
+    );
+end full_adder;
+
+architecture Structural of full_adder is
+    -- Component declaration for Half Adder
+    component half_adder
+        Port (
+            a : in STD_LOGIC;
+            b : in STD_LOGIC;
+            sum : out STD_LOGIC;
+            carry : out STD_LOGIC
+        );
+    end component;
+
+    -- Internal signals
+    signal s1, c1, c2 : STD_LOGIC;
+
+begin
+    -- First Half Adder
+    HA1: half_adder port map(a => a, b => b, sum => s1, carry => c1);
+
+    -- Second Half Adder
+    HA2: half_adder port map(a => s1, b => cin, sum => sum, carry => c2);
+
+    -- Final carry output
+    cout <= c1 OR c2;
+end Structural;
+
+
+------------------------------------------------------------
+
+
+library IEEE;
+use IEEE.STD_LOGIC_1164.ALL;
+
+entity tb_full_adder is
+end tb_full_adder;
+
+architecture behavior of tb_full_adder is
+    signal a, b, cin, sum, cout : STD_LOGIC;
+begin
+    -- Instantiate the Full Adder
+    UUT: entity work.full_adder port map(
+        a => a,
+        b => b,
+        cin => cin,
+        sum => sum,
+        cout => cout
+    );
+
+    process
+    begin
+        -- Test all combinations
+        a <= '0'; b <= '0'; cin <= '0'; wait for 10 ns;
+        a <= '0'; b <= '0'; cin <= '1'; wait for 10 ns;
+        a <= '0'; b <= '1'; cin <= '0'; wait for 10 ns;
+        a <= '0'; b <= '1'; cin <= '1'; wait for 10 ns;
+        a <= '1'; b <= '0'; cin <= '0'; wait for 10 ns;
+        a <= '1'; b <= '0'; cin <= '1'; wait for 10 ns;
+        a <= '1'; b <= '1'; cin <= '0'; wait for 10 ns;
+        a <= '1'; b <= '1'; cin <= '1'; wait for 10 ns;
+        wait;
+    end process;
+end behavior;
